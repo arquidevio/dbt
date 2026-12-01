@@ -29,10 +29,18 @@ module KustomizeProject =
       let kustomization =
         let path = $"{projDir}/kustomization.yaml"
 
+        let rec yamlError (e: exn) =
+          match e with
+          | :? YamlDotNet.Core.YamlException as y -> Some y
+          | e when isNull e.InnerException -> None
+          | e -> yamlError e.InnerException
+
         try
           Yaml.read<Kustomization>(File.ReadAllText path)
         with ex ->
-          raise (exn ($"{path}: {ex.Message}", ex))
+          match yamlError ex with
+          | Some y -> raise (exn ($"{path}:{y.Start.Line}:{y.Start.Column}: {y.Message}", ex))
+          | None -> raise (exn ($"{path}: {ex.Message}", ex))
 
       HashSet<string>(
         [
