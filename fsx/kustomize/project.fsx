@@ -10,10 +10,12 @@ module KustomizeProject =
   open Arquidev.Dbt
 
   type Kustomization =
-    { resources: string list option
+    {
+      resources: string list option
       components: string list option
       generators: string list option
-      transformers: string list option }
+      transformers: string list option
+    }
 
   let makeDependencyTree (rootPath: string) =
 
@@ -25,13 +27,20 @@ module KustomizeProject =
         |> Path.TrimEndingDirectorySeparator
 
       let kustomization =
-        Yaml.read<Kustomization> (File.ReadAllText $"{projDir}/kustomization.yaml")
+        let path = $"{projDir}/kustomization.yaml"
+
+        try
+          Yaml.read<Kustomization>(File.ReadAllText path)
+        with ex ->
+          raise (exn ($"{path}: {ex.Message}", ex))
 
       HashSet<string>(
-        [ yield! kustomization.resources |> Option.defaultValue []
+        [
+          yield! kustomization.resources |> Option.defaultValue []
           yield! kustomization.components |> Option.defaultValue []
           yield! kustomization.generators |> Option.defaultValue []
-          yield! kustomization.transformers |> Option.defaultValue [] ]
+          yield! kustomization.transformers |> Option.defaultValue []
+        ]
         |> List.filter (not << Path.HasExtension)
         |> List.map resolveFullPath
       )
@@ -73,7 +82,7 @@ module KustomizeSelectors =
 
   let cwd = Directory.GetCurrentDirectory()
 
-  let dependencyTree = KustomizeProject.makeDependencyTree cwd
+  let dependencyTree = lazy (KustomizeProject.makeDependencyTree cwd)
 
   type SelectorBuilderDefaults with
     member _.kustomize: Selectors = Selectors()
@@ -88,5 +97,5 @@ module KustomizeSelectors =
         expand_leafs (fun ctx ->
           ctx.projectPath
           |> Path.GetDirectoryName
-          |> KustomizeProject.findLeafDependants dependencyTree ctx.selector.isRequired)
+          |> KustomizeProject.findLeafDependants dependencyTree.Value ctx.selector.isRequired)
       }
