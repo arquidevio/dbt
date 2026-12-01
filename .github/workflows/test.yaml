@@ -37,8 +37,8 @@ jobs:
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
-        dotnet fsy -v run --force tests/test.fsx
-        dotnet fsy -v run --force tests/test-json.fsx
-        dotnet fsy -v run --force tests/test-plan.fsx
-        dotnet fsy -v run --force tests/test-markdown.fsx
-        dotnet fsy -v run --force tests/ci/test-last-success-sha.fsx
+        dotnet fsy -v run --no-cache tests/test.fsx
+        dotnet fsy -v run --no-cache tests/test-json.fsx
+        dotnet fsy -v run --no-cache tests/test-plan.fsx
+        dotnet fsy -v run --no-cache tests/test-markdown.fsx
+        dotnet fsy -v run --no-cache tests/ci/test-last-success-sha.fsx
