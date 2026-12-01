@@ -170,8 +170,7 @@ module rec PlanBuilder =
     /// * Some built-in selectors, like the dotnet selector have a strategy implemented
     /// </remarks>
     [<CustomOperation("expand_leafs")>]
-    member _.ExpandLeafs(state, expandLeafs: LeafExpansionContext -> string seq) =
-      [ ExpandLeafs expandLeafs ] @ state
+    member _.ExpandLeafs(state, expandLeafs: LeafExpansionContext -> string seq) = [ ExpandLeafs expandLeafs ] @ state
 
     /// <summary>
     /// Can be used to extend and customize an already existing selector (e.g. a built-in one)
@@ -242,10 +241,12 @@ module rec PlanBuilder =
           |> Option.defaultValue s
       |> fun s ->
           { s with
-              patterns = s.patterns @ patterns }
+              patterns = s.patterns @ patterns
+          }
       |> fun s ->
           { s with
-              excludePatterns = s.excludePatterns @ excludes }
+              excludePatterns = s.excludePatterns @ excludes
+          }
       |> fun s ->
           requiredWhen
           |> Option.map (fun x -> { s with isRequired = x })
@@ -294,7 +295,8 @@ module rec PlanBuilder =
     /// Default: false
     /// </remarks>
     [<CustomOperation("run_post_actions_when_empty")>]
-    member _.RunPostActionsWhenEmpty(state, value: bool) = [ RunPostActionsWhenEmpty value ] @ state
+    member _.RunPostActionsWhenEmpty(state, value: bool) =
+      [ RunPostActionsWhenEmpty value ] @ state
 
 
     [<CustomOperation("extend")>]
@@ -364,10 +366,12 @@ module rec PlanBuilder =
           |> Option.defaultValue s
       |> fun s ->
           { s with
-              postActions = s.postActions @ postActions }
+              postActions = s.postActions @ postActions
+          }
       |> fun s ->
           { s with
-              selector = Some(makeSelector selectorFacets) }
+              selector = Some(makeSelector selectorFacets)
+          }
 
     log.trace "Make profile: %A -> %A" state output
     output
@@ -418,12 +422,14 @@ module rec PlanBuilder =
         | None -> newProfiles
         | Some d -> Map.ofList [ yield! d |> Map.toSeq; yield! newProfiles |> Map.toSeq ]
 
-      { range =
+      {
+        range =
           state
           |> Seq.tryPick (function
             | Range r -> Some r
             | _ -> None)
-        profiles = Some profiles }
+        profiles = Some profiles
+      }
 
   let range = RangeBuilder()
   let profile = ProfileBuilder()

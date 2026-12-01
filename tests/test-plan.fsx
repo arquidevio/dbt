@@ -17,7 +17,8 @@ let defaultSelectorId = "default"
 
 type ProjectMetadata with
   static member Empty =
-    { projectId = ""
+    {
+      projectId = ""
       fileName = ""
       fileNameNoExtension = ""
       fullPath = ""
@@ -26,7 +27,8 @@ type ProjectMetadata with
       dirSlug = ""
       relativePath = ""
       kind = ""
-      relativeDir = "" }
+      relativeDir = ""
+    }
 
 let mergeSelectorsExtend =
   test "Merge selectors extend" {
@@ -93,13 +95,18 @@ let summaryPrintsAfterEvaluate =
 
     try
       Plan.summary
-        { requiredProjects =
-            [ { ProjectMetadata.Empty with
+        {
+          requiredProjects =
+            [
+              { ProjectMetadata.Empty with
                   projectId = "app"
-                  fullPath = "/repo/app/app.fsproj" } ]
+                  fullPath = "/repo/app/app.fsproj"
+              }
+            ]
           changeKeys = None
           changeSetRange = None
-          changedDirs = None }
+          changedDirs = None
+        }
     finally
       System.Console.SetOut stdout
 
@@ -109,7 +116,11 @@ let summaryPrintsAfterEvaluate =
 
 [<Tests>]
 let tests =
-  [ mergeSelectorsExtend; extendDoesNotDuplicatePatterns; summaryPrintsAfterEvaluate ]
+  [
+    mergeSelectorsExtend
+    extendDoesNotDuplicatePatterns
+    summaryPrintsAfterEvaluate
+  ]
   |> testList "Plan builder"
 
 

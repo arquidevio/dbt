@@ -16,10 +16,12 @@ module Output =
     open System.IO
 
     type GithubEnv =
-      { [<Env.Default("vars.env")>]
-        GITHUB_OUTPUT: string }
+      {
+        [<Env.Default("vars.env")>]
+        GITHUB_OUTPUT: string
+      }
 
-    let internal env = Lazy<GithubEnv>(fun () -> readEnv<GithubEnv> ())
+    let internal env = Lazy<GithubEnv>(fun () -> readEnv<GithubEnv>())
 
     let appendToGithubOutput (key: string) (value: string) (planOutput: PlanOutput) =
 

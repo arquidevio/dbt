@@ -45,7 +45,12 @@ let deletedFile (root: string) (dir: string) =
   full, [ Path.Combine(full, "kustomization.yaml") ]
 
 let requiredFor (root: string) (deletedDir: string) =
-  findRequiredProjects { filesByDir = Map.ofList [ deletedFile root deletedDir ] } false (kustomizeSelector root)
+  findRequiredProjects
+    {
+      filesByDir = Map.ofList [ deletedFile root deletedDir ]
+    }
+    false
+    (kustomizeSelector root)
   |> Seq.map _.fullPath
   |> Seq.toList
 
@@ -69,10 +74,13 @@ let deletedNestedDirTriggersParentProject =
       "Parent project should be required"
       |> Expect.equal
         (findRequiredProjects
-          { filesByDir = Map.ofList [ dir, [ Path.Combine(dir, "patch.yaml") ] ] }
+          {
+            filesByDir = Map.ofList [ dir, [ Path.Combine(dir, "patch.yaml") ] ]
+          }
           false
           { kustomizeSelector root with
-              isRequired = fun _ -> true }
+              isRequired = fun _ -> true
+          }
          |> Seq.map _.fullPath
          |> Seq.toList)
         [ Path.Combine(root, "base") ])
@@ -80,9 +88,11 @@ let deletedNestedDirTriggersParentProject =
 
 [<Tests>]
 let tests =
-  [ deletedComponentTriggersDependants
+  [
+    deletedComponentTriggersDependants
     deletedTopLevelProjectIsIgnored
-    deletedNestedDirTriggersParentProject ]
+    deletedNestedDirTriggersParentProject
+  ]
   |> testList "Deleted paths"
 
 runTestsWithCLIArgs [] [||] tests

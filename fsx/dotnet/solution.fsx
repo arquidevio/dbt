@@ -34,9 +34,11 @@ module Solution =
     let rec projs (item: SolutionItem) =
       match item.Kind with
       | MSBuildFormat _ ->
-        [ match projectFilter item.Name with
+        [
+          match projectFilter item.Name with
           | true -> Some item.Name
-          | _ -> None ]
+          | _ -> None
+        ]
       | Folder(items, _) -> items |> List.collect projs
       | Unsupported
       | Unknown -> [ None ]

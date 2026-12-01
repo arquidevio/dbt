@@ -9,18 +9,22 @@ open Arquidev.Tools
 open System.IO
 
 type private SnapshotProject =
-  { projectId: string
+  {
+    projectId: string
     kind: string
     fileName: string
     relativePath: string
     relativeDir: string
     dir: string
-    dirSlug: string }
+    dirSlug: string
+  }
 
 type private SnapshotRecord =
-  { changeSetRange: ChangeSetRange option
+  {
+    changeSetRange: ChangeSetRange option
     changedDirs: Map<string, string list>
-    requiredProjects: SnapshotProject list }
+    requiredProjects: SnapshotProject list
+  }
 
 [<RequireQualifiedAccess>]
 module Snapshot =
@@ -28,20 +32,24 @@ module Snapshot =
   let private log = Log.Source "Arquidev.Dbt.Snapshot"
 
   let private toSnapshotProject (p: ProjectMetadata) : SnapshotProject =
-    { projectId = p.projectId
+    {
+      projectId = p.projectId
       kind = p.kind
       fileName = p.fileName
       relativePath = p.relativePath
       relativeDir = p.relativeDir
       dir = p.dir
-      dirSlug = p.dirSlug }
+      dirSlug = p.dirSlug
+    }
 
   let private toRecord (output: PlanOutput) : SnapshotRecord =
-    { changeSetRange =
+    {
+      changeSetRange =
         output.changeSetRange
         |> Option.map (fun r ->
           { r with
-              baseCommits = r.baseCommits |> List.sort })
+              baseCommits = r.baseCommits |> List.sort
+          })
       changedDirs =
         output.changedDirs
         |> Option.defaultValue Map.empty
@@ -49,7 +57,8 @@ module Snapshot =
       requiredProjects =
         output.requiredProjects
         |> List.map toSnapshotProject
-        |> List.sortBy (fun p -> p.relativePath) }
+        |> List.sortBy (fun p -> p.relativePath)
+    }
 
   let private baseName (profile: string) (output: PlanOutput) =
     match output.changeSetRange with
@@ -66,15 +75,17 @@ module Snapshot =
     Path.Combine(dir, $"{baseName profile output}.snapshot-miss.json")
 
   let isEnabled () =
-    (readEnv<{| DBT_SNAPSHOT: SnapshotMode option |}> ()).DBT_SNAPSHOT.IsSome
+    (readEnv<{| DBT_SNAPSHOT: SnapshotMode option |}>()).DBT_SNAPSHOT.IsSome
 
   let apply (output: PlanOutput) =
     let env =
       readEnv<
-        {| DBT_SNAPSHOT: SnapshotMode option
-           DBT_PROFILE: string option
-           DBT_SNAPSHOT_DIR: string option |}
-       > ()
+        {|
+          DBT_SNAPSHOT: SnapshotMode option
+          DBT_PROFILE: string option
+          DBT_SNAPSHOT_DIR: string option
+        |}
+       >()
 
     let profile = env.DBT_PROFILE |> Option.defaultValue "default"
     let dir = env.DBT_SNAPSHOT_DIR |> Option.defaultWith Directory.GetCurrentDirectory

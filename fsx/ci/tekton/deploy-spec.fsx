@@ -14,7 +14,8 @@ module TektonDeploymentSpec =
 
     // Expected env vars — set these in the PipelineRun params using PAC template variables:
     type BuildEnv =
-      { [<Env.Default("invalid")>]
+      {
+        [<Env.Default("invalid")>]
         DBT_SOURCE_REPO: string // ← {{ repo_url }}
         [<Env.Default("unknown")>]
         DBT_SOURCE_BRANCH: string // ← {{ source_branch }}
@@ -28,13 +29,17 @@ module TektonDeploymentSpec =
 
     let deploymentSpec (planOutput: PlanOutput) =
 
-      let env = readEnv<BuildEnv> ()
+      let env = readEnv<BuildEnv>()
 
-      { source_repo = env.DBT_SOURCE_REPO
+      {
+        source_repo = env.DBT_SOURCE_REPO
         source_branch = env.DBT_SOURCE_BRANCH
         new_tag = env.DBT_REVISION_SHORT
         version = env.DBT_RUN_VERSION
         change_keys = planOutput.changeKeys
         images =
-          [ for p in planOutput.requiredProjects do
-              yield { name = p.projectId; digest = None } ] }
+          [
+            for p in planOutput.requiredProjects do
+              yield { name = p.projectId; digest = None }
+          ]
+      }

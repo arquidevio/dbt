@@ -113,11 +113,14 @@ module Pipeline =
     |> Seq.distinct
     |> Seq.collect (fun projectPath ->
       selector.expandLeafs
-        { selector =
+        {
+          selector =
             { selector with
-                isRequired = fun p -> Path.Exists p && selector.isRequired p }
+                isRequired = fun p -> Path.Exists p && selector.isRequired p
+            }
           projectPath = projectPath
-          filesByDir = ctx.filesByDir })
+          filesByDir = ctx.filesByDir
+        })
     |> Seq.filter (fun p ->
       if Path.Exists p then
         true
@@ -144,7 +147,8 @@ module Pipeline =
       let relativeDir = Path.GetRelativePath(cwd, file.DirectoryName)
 
       let output =
-        { kind = selector.id
+        {
+          kind = selector.id
           fileName = file.Name
           fileNameNoExtension = Path.GetFileNameWithoutExtension file.Name
           fullPath = p
@@ -156,10 +160,12 @@ module Pipeline =
           projectId =
             relativeDir.ToLowerInvariant()
             |> fun p -> p.Replace(" ", "-")
-            |> fun p -> p.Split [| '.'; '_' |] |> String.concat "-" }
+            |> fun p -> p.Split [| '.'; '_' |] |> String.concat "-"
+        }
 
       { output with
-          projectId = selector.projectId output })
+          projectId = selector.projectId output
+      })
     |> Seq.sortBy (fun p -> p.projectId)
 
   type Mode =
@@ -167,7 +173,8 @@ module Pipeline =
     | Diff
 
   type DbtEnv =
-    { [<Env.Default("diff")>]
+    {
+      [<Env.Default("diff")>]
       DBT_MODE: Mode
       [<Env.Default("default")>]
       DBT_PROFILE: string
@@ -177,14 +184,15 @@ module Pipeline =
       DBT_PR_TARGET_BRANCH: string option
       DBT_CI: string option
       [<Env.Default("false")>]
-      DBT_WORKTREE: bool }
+      DBT_WORKTREE: bool
+    }
 
   [<RequireQualifiedAccess>]
   module Plan =
 
     let env =
       Lazy<DbtEnv>(fun () ->
-        let env: DbtEnv = readEnv<DbtEnv> ()
+        let env: DbtEnv = readEnv<DbtEnv>()
 
         { env with
             DBT_BASE_COMMIT =
@@ -197,7 +205,8 @@ module Pipeline =
                   | Some "TEKTON" -> Tekton.LastSuccessSha.getLastSuccessCommitHash () |> _.toOption
                   | Some "GITHUB" -> Github.LastSuccessSha.getLastSuccessCommitHash () |> _.toOption
                   | Some ci -> failwith $"Last success commit hash for: %s{ci} not supported"
-                  | None -> None) })
+                  | None -> None)
+        })
 
 
     let summary (output: PlanOutput) =
@@ -220,8 +229,11 @@ module Pipeline =
           { plan with
               range =
                 Some
-                  { fromRef = env.DBT_BASE_COMMIT
-                    toRef = env.DBT_CURRENT_COMMIT } }
+                  {
+                    fromRef = env.DBT_BASE_COMMIT
+                    toRef = env.DBT_CURRENT_COMMIT
+                  }
+          }
         | Some _ -> plan
 
       log.trace "%A" plan
@@ -265,8 +277,10 @@ module Pipeline =
 
           result.dirs,
           Some
-            { baseCommits = result.effectiveRange.baseCommits
-              currentCommit = result.effectiveRange.currentCommit }
+            {
+              baseCommits = result.effectiveRange.baseCommits
+              currentCommit = result.effectiveRange.currentCommit
+            }
         | All -> GitDiff.allDirs profile.includeRootDir, None
 
 
@@ -276,7 +290,8 @@ module Pipeline =
         | _ -> failwithf $"No selectors configured"
 
       let result =
-        { requiredProjects =
+        {
+          requiredProjects =
             findRequiredProjects { filesByDir = dirs } profile.includeRootDir selector
             |> Seq.toList
           changeSetRange = diffRange
@@ -293,7 +308,8 @@ module Pipeline =
                 |> Seq.collect (fun baseCommit -> Git.Repo(".").ParseCommitMessage baseCommit r.currentCommit regex)
                 |> Seq.distinct
                 |> Seq.toList))
-            |> Option.flatten }
+            |> Option.flatten
+        }
 
       log.trace "%A" result
 
