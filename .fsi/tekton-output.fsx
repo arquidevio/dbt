@@ -3,10 +3,12 @@
 open Arquidev.Dbt
 
 let planOutput =
-  { requiredProjects = []
+  {
+    requiredProjects = []
     changeKeys = None
     changeSetRange = None
-    changedDirs = None }
+    changedDirs = None
+  }
 
 
 Plan.writeToTektonResultArray "TEST_ARRAY" (fun _ -> [ "d"; "b"; "f" ]) planOutput

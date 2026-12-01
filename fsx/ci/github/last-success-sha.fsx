@@ -58,7 +58,7 @@ module LastSuccessSha =
 
   let getLastSuccessCommitHash () =
 
-    let context = readEnv<{| GITHUB_ACTIONS: bool option |}> ()
+    let context = readEnv<{| GITHUB_ACTIONS: bool option |}>()
 
     let result =
 
@@ -68,11 +68,13 @@ module LastSuccessSha =
 
         let env =
           readEnv<
-            {| GITHUB_REPOSITORY: string
-               GITHUB_TOKEN: string
-               GITHUB_REF_NAME: string
-               GITHUB_WORKFLOW_REF: string |}
-           > ()
+            {|
+              GITHUB_REPOSITORY: string
+              GITHUB_TOKEN: string
+              GITHUB_REF_NAME: string
+              GITHUB_WORKFLOW_REF: string
+            |}
+           >()
 
         let withGhHeaders =
           rq {

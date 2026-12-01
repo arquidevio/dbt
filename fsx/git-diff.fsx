@@ -112,10 +112,14 @@ module GitDiff =
       if not (Directory.Exists dir) then
         log.info $"Path '%s{dir}' no longer exists in the repository. Only its dependants will be considered.")
 
-    { dirs = dirs
+    {
+      dirs = dirs
       effectiveRange =
-        { baseCommits = baseRefs
-          currentCommit = currentCommit } }
+        {
+          baseCommits = baseRefs
+          currentCommit = currentCommit
+        }
+    }
 
   let dirsFromDiff (includeRootDir: bool) (fromRef: BaseCommitStrategy) (toRef: string option) : DiffResult =
     diff includeRootDir fromRef toRef false

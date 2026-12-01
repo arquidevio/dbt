@@ -8,6 +8,7 @@ open System
 [<RequireQualifiedAccess>]
 module Experiment =
   let private log = Log.Source "Arquidev.Dbt.Experiment"
+
   let run (name: string) (enabledEnvVarName: string) (experimentFunc: unit -> 'a) : 'a option =
 
     let isEnabled =

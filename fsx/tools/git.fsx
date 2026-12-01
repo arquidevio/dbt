@@ -12,9 +12,11 @@ open Fake.Tools
 module Git =
 
   type GitRef =
-    { Hash: string
+    {
+      Hash: string
       Name: string
-      IsCommit: bool }
+      IsCommit: bool
+    }
 
   type RepoHasNoTags = exn
 
@@ -72,12 +74,14 @@ module Git =
       |> Seq.map (fun x ->
         let chunks = x.Split " "
 
-        { Hash = chunks.[0]
+        {
+          Hash = chunks.[0]
           Name =
             match chunks.[1] with
             | ParseRegex "refs/tags/([^^{}]*)(^{})?" [ x; _ ] -> x
             | _ -> failwithf "Invalid ref %s" chunks.[1]
-          IsCommit = chunks.[1].EndsWith "^{}" })
+          IsCommit = chunks.[1].EndsWith "^{}"
+        })
 
     member _.Pull() =
       Git.CommandHelper.gitCommand repoDir "pull"
