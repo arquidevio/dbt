@@ -26,11 +26,6 @@ jobs:
           path: test-dbt
           fetch-depth: 0
 
-      - name: Setup dotnet
-        uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: dbt/global.json
-
       # ---- DOTNET TOOLS RESTORE ---- #
 
       - name: Restore nuget cache
@@ -56,7 +51,6 @@ jobs:
         working-directory: test-dbt
         run: |
           sed -i 's|^#r "paket: github arquidevio/dbt"||; s|#load "arquidevio/dbt/fsx/|#load "../dbt/fsx/|' plan.fsx
-          cp ../dbt/global.json .
           grep -q '#load "../dbt/fsx/' plan.fsx
 
       - name: Validate snapshots
